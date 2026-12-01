@@ -1,3 +1,5 @@
+from typing import Optional
+
 class Zone:
     def __init__(
         self,
@@ -6,8 +8,8 @@ class Zone:
         y: int,
         start: bool = False,
         end: bool = False,
-        color: str = None,
-        max_drones: int = 1,
+        color: Optional[str] = None,
+        max_drones: Optional[int] = 1,
         type_zone: str = "normal"
     ) -> None:
         self.name = name
@@ -20,25 +22,28 @@ class Zone:
         self.type_zone = type_zone
 
 
-    def set_start(self, start: bool):
-        self.start = start
+    @property
+    def is_blocked(self) -> bool:
+        return self.type_zone == "blocked"
 
+    @property
+    def is_restricted(self) -> bool:
+        return self.type_zone == "restricted"
 
-    def set_end(self, end: bool):
-        self.end = end
+    @property
+    def is_priority(self) -> bool:
+        return self.type_zone == "priority"
 
+    @property
+    def entry_cost(self) -> int:
+        return 2 if self.is_restricted else 1
 
-    def print_zone(self):
-        print(f"Zone: {self.name}, Coordinates: ({self.x}, {self.y}), Start: {self.start}, End: {self.end}, Color: {self.color}, Max Drones: {self.max_drones}, Type: {self.type_zone}")
-
-
-    def get_max_drones(self) -> int:
+    @property
+    def capacity(self) -> Optional[int]:
+        if self.start or self.end:
+            return None
         return self.max_drones
 
-
     def has_capacity_for(self, current_count: int) -> bool:
-        if self.start or self.end:
-            return True
-        if self.max_drones is None:
-            return True
-        return current_count < self.max_drones
+        limit = self.capacity
+        return limit is None or current_count < limit

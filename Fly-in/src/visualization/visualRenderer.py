@@ -1,5 +1,4 @@
 from models import Graph, Simulation, Connection
-from typing import TYPE_CHECKING
 import data.input_config.input_structure as input_config
 from .pathFinder import PathFinder
 import math

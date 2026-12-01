@@ -1,8 +1,7 @@
-from .graph import Graph
-from .simulation import Simulation
-from .drone import Drone
-from .pathfinding import PathFinder
-from .zone import Zone
 from .connection import Connection
+from .drone import Drone
+from .graph import Graph
+from .zone import Zone
+from .simulation import Simulation
 
-__all__ = ["Graph", "Zone", "Connection", "Simulation", "Drone", "PathFinder"]
+__all__ = ["Connection", "Drone", "Graph", "Zone", "Simulation"]

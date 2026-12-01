@@ -6,6 +6,9 @@ class Graph:
         self.nb_drones = nb_drones
         self.zones = zones
         self.connections = connections
+        self._zone_index: dict[str, Zone] = {}
+        self._adjacency: dict[str, list[tuple[Zone, Connection]]] = {}
+        self._build()
 
 
     def add_zone(self, zone: Zone):
@@ -42,19 +45,17 @@ class Graph:
             return 0.999
         return 1.0
 
-    def build_adjacency(self) -> dict[str, list[tuple[Zone, Connection]]]:
-        zone_name = {z.name: z for z in self.zones}
-
-        adj: dict[str, list[tuple[Zone, Connection]]] = {z.name: [] for z in self.zones}
+    def _build(self) -> None:
+        self._zone_index = {zone.name: zone for zone in self.zones}
+        self._adjacency = {zone.name: [] for zone in self.zones}
 
         for conn in self.connections:
-            z1 = zone_name.get(conn.zone1)
-            z2 = zone_name.get(conn.zone2)
+            z1 = self._zone_index.get(conn.zone1)
+            z2 = self._zone_index.get(conn.zone2)
             if z1 is None or z2 is None:
                 continue
-            adj[z1.name].append((z2, conn))
-            adj[z2.name].append((z1, conn))
-        return adj
+            self._adjacency[z1.name].append((z2, conn))
+            self._adjacency[z2.name].append((z1, conn))
 
 
 

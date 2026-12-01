@@ -1,21 +1,19 @@
 from .zone import Zone
 from .connection import Connection
+from typing import Optional
 
 class Drone:
-    def __init__(self, id: int, start_zone: Zone):
-        self.id = id
+    def __init__(self, drone_id: int, start_zone: Zone):
+        self.drone_id = drone_id
         self.zone = start_zone
-        self.path = []
-        self.index = 0
         self.finished = False
-        self.in_transit: bool = False
-        self.transit_remaining: int = 0
-        self.transit_connection = None
-        self.transit_target = None
+        self.in_transit = False
+        self.transit_connection: Optional[Connection] = None
+        self.transit_target: Optional[Zone] = None
 
     @property
     def label(self) -> str:
-        return f"D{self.id}"
+        return f"D{self.drone_id}"
 
 
     def next_zone(self) -> Zone:

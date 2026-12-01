@@ -90,7 +90,7 @@ class Simulation:
         #    (ordem estável por id para ser determinístico)
         for drone in sorted(
             (d for d in self.drones if not d.finished and not d.in_transit),
-            key=lambda d: d.id,
+            key=lambda d: d.drone_id,
         ):
             next_z = drone.next_zone()
             if next_z is None:

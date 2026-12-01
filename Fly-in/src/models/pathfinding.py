@@ -6,7 +6,7 @@ from heapq import heappop, heappush
 class PathFinder:
     def __init__(self, graph: Graph):
         self.graph = graph
-        self.adjacency_list = self.graph.build_adjacency()
+        self.adjacency_list = self.graph._adjacency
 
     def find_path(self) -> list[Zone]:
         start_zone = self.graph.found_start_zone()
