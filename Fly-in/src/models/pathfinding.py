@@ -3,6 +3,7 @@ from .graph import Graph
 from .zone import Zone
 from heapq import heappop, heappush
 
+
 class PathFinder:
     def __init__(self, graph: Graph):
         self.graph = graph
@@ -41,11 +42,14 @@ class PathFinder:
                     parent[nname] = name
                     counter += 1
                     heappush(pq, (new_cost, counter, nname))
-        
+
         return []
 
-
-    def _reconstruct(self, parent: dict[str, Optional[str]], goal_name: str) -> list[Zone]:
+    def _reconstruct(
+            self,
+            parent: dict[str, Optional[str]],
+            goal_name: str
+            ) -> list[Zone]:
         names: list[str] = []
         cur: Optional[str] = goal_name
         while cur is not None:
@@ -57,6 +61,3 @@ class PathFinder:
 
     def find_shortest_path(graph: Graph) -> list[Zone]:
         return PathFinder(graph).find_path()
-
-        
-

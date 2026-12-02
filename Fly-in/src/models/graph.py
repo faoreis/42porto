@@ -1,8 +1,14 @@
 from .connection import Connection
 from .zone import Zone
 
+
 class Graph:
-    def __init__(self, nb_drones: int, zones: list[Zone], connections: list[Connection]):
+    def __init__(
+            self,
+            nb_drones: int,
+            zones: list[Zone],
+            connections: list[Connection]
+            ):
         self.nb_drones = nb_drones
         self.zones = zones
         self.connections = connections
@@ -10,22 +16,17 @@ class Graph:
         self._adjacency: dict[str, list[tuple[Zone, Connection]]] = {}
         self._build()
 
-
     def add_zone(self, zone: Zone):
         self.zones.append(zone)
-
 
     def found_start_zone(self):
         return next(zone for zone in self.zones if zone.start)
 
-
     def found_end_zone(self):
         return next(zone for zone in self.zones if zone.end)
 
-
     def get_zone(self, name: str) -> Zone:
         return next((zone for zone in self.zones if zone.name == name), None)
-    
 
     def get_connection(self, name_a: str, name_b: str) -> Connection:
         for conn in self.connections:
@@ -34,7 +35,6 @@ class Graph:
             ):
                 return conn
         return None
-
 
     def movement_cost(self, destination: Zone) -> float | None:
         if destination.type_zone == "blocked":
@@ -56,6 +56,3 @@ class Graph:
                 continue
             self._adjacency[z1.name].append((z2, conn))
             self._adjacency[z2.name].append((z1, conn))
-
-
-

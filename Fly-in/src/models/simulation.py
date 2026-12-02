@@ -1,9 +1,7 @@
 from .graph import Graph
-from .zone import Zone
 from .pathfinding import PathFinder
 from .drone import Drone
 from .connection import Connection
-from collections import deque
 
 
 class Simulation:
@@ -31,7 +29,6 @@ class Simulation:
     # def move_drone(self, drone: Drone, zone: Zone) -> None:
     #     drone.zone = zone
 
-
     def drones_on_connection(self, conn: Connection) -> list[Drone]:
         return [
             d for d in self.drones
@@ -39,7 +36,6 @@ class Simulation:
             and d.transit_connection is not None
             and d.transit_connection == conn
         ]
-
 
     # def neighbors(self, zone):
     #     neighbors = []
@@ -57,7 +53,6 @@ class Simulation:
 
     #     return neighbors
 
-
     def prepare(self) -> None:
         finder = PathFinder(self.graph)
         path = finder.find_path()
@@ -70,14 +65,7 @@ class Simulation:
             drone.index = 0
             drone.finished = False
 
-
-
     def step(self) -> list[str]:
-        """
-        Executa um turno.
-        Devolve a lista de tokens deste turno (ex: ["D1-roof1", "D2-corridorA"]).
-        Também acrescenta a linha em self.history.
-        """
         tokens: list[str] = []
 
         # 1) Primeiro: quem já está em trânsito (obrigatório avançar)
@@ -149,12 +137,11 @@ class Simulation:
     #             self.move_drone(drone, next_zone)
     #             drone.index += 1
 
-
     # def bfs(self):
     #     # Track visited nodes to prevent cycles
     #     visited = set()
     #     start_zone =  self.graph.found_start_zone()
-        
+
     #     # Initialize FIFO queue with the source node
     #     queue = deque([start_zone])
     #     visited.add(start_zone)
@@ -165,12 +152,9 @@ class Simulation:
     #         path.append(current_zone)
     #         if current_zone.end:
     #             return path
-            
+     
     #         # Check all direct neighbors
     #         for neighbor in self.neighbors(current_zone):
     #             if neighbor not in visited:
     #                 visited.add(neighbor)
     #                 queue.append(neighbor)
-
-
-

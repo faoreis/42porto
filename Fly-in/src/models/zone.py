@@ -1,5 +1,6 @@
 from typing import Optional
 
+
 class Zone:
     def __init__(
         self,
@@ -20,7 +21,6 @@ class Zone:
         self.color = color
         self.max_drones = max_drones
         self.type_zone = type_zone
-
 
     @property
     def is_blocked(self) -> bool:

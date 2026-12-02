@@ -37,16 +37,16 @@ def ft_valid_input(inputlines: list[str]) -> None:
                 raise InputError("More than one nb_drones", line_number)
             nbdrones = ft_validator_nb_drones(line, line_number)
             continue
-        
+
         if line.startswith("start_hub:"):
             if start_hub:
                 raise InputError("More than one start_hub", line_number)
-            
-            startzone = ft_validator_zone(line, line_number ,start=True)
+
+            startzone = ft_validator_zone(line, line_number, start=True)
 
             if startzone.name in zones_names:
                 raise InputError(f"Zone {startzone.name} already exists", line_number)  
-            
+
             startzone.max_drones = None
             zones.append(startzone)
             start_hub = True

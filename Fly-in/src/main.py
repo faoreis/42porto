@@ -2,11 +2,12 @@ from parser import input_file
 from visualization import TerminalRenderer
 from models import Simulation
 
+
 def main() -> None:
-    #graph = input_file("data/maps/easy/02_simple_fork.txt")
-    #graph = input_file("data/maps/hard/01_maze_nightmare.txt")
+    # graph = input_file("data/maps/easy/02_simple_fork.txt")
+    # graph = input_file("data/maps/hard/01_maze_nightmare.txt")
     graph = input_file("data/maps/challenger/01_the_impossible_dream.txt")
-    #graph = input_file("data/maps/test/horizontal_test.txt")
+    # graph = input_file("data/maps/test/horizontal_test.txt")
     simulation = Simulation(graph)
     renderer = TerminalRenderer(graph, 8, 12)
 
@@ -28,7 +29,7 @@ def main() -> None:
     for line in simulation.history:
         print(line)
 
-    #Teste mover automatico
+    # Teste mover automatico
     # drone = simulation.drones[0]
 
     # while not drone.zone.end:
@@ -47,7 +48,7 @@ def main() -> None:
 
     #     print()
 
-    #Teste manual para mover um drone até ao fim (mapa linear)
+    # Teste manual para mover um drone até ao fim (mapa linear)
     # renderer.render()
 
     # input("Enter...")
