@@ -1,3 +1,5 @@
+from collections import deque
+from typing import Optional
 from .connection import Connection
 from .zone import Zone
 
@@ -36,14 +38,35 @@ class Graph:
                 return conn
         return None
 
-    def movement_cost(self, destination: Zone) -> float | None:
-        if destination.type_zone == "blocked":
+    def movement_cost(self, destination: Zone) -> Optional[int]:
+        """Return the turns needed to enter `destination` (None if blocked)."""
+        if destination.is_blocked:
             return None
-        if destination.type_zone == "restricted":
-            return 2.0
-        if destination.type_zone == "priority":
-            return 0.999
-        return 1.0
+        return destination.entry_cost
+
+    def neighbors(self, zone: Zone) -> list[tuple[Zone, Connection]]:
+        """Return the enterable neighbours of `zone` (blocked excluded)."""
+        self._build()
+        return [
+            (other, conn)
+            for other, conn in self._adjacency.get(zone.name, [])
+            if not other.is_blocked
+        ]
+
+    def distances_to_end(self) -> dict[str, int]:
+        self._build()
+        end = self.found_end_zone()
+        dist: dict[str, int] = {end.name: 0}
+        queue: deque[str] = deque([end.name])
+        while queue:
+            current = queue.popleft()
+            for other, _conn in self.neighbors(self._zone_index[current]):
+                # Moving other -> current costs entry_cost(current).
+                cost = dist[current] + self._zone_index[current].entry_cost
+                if cost < dist.get(other.name, cost + 1):
+                    dist[other.name] = cost
+                    queue.append(other.name)
+        return dist
 
     def _build(self) -> None:
         self._zone_index = {zone.name: zone for zone in self.zones}
@@ -56,3 +79,7 @@ class Graph:
                 continue
             self._adjacency[z1.name].append((z2, conn))
             self._adjacency[z2.name].append((z1, conn))
+
+    def is_solvable(self) -> bool:
+        """Return True if a path links the start hub to the end hub."""
+        return self.found_start_zone().name in self.distances_to_end()

@@ -1,6 +1,7 @@
 from exception import InputError
 from models import Zone, Connection
 import data.input_config.input_structure as input_config
+from typing import Optional
 
 
 def ft_validator_nb_drones(line: str, line_number: int) -> int:
@@ -37,125 +38,128 @@ def ft_valid_name(name: str, line_number: int) -> str:
     return name_clean
 
 
-def ft_validator_metadata_zone(metadata: str, line_number: int) -> tuple[str, int, str]:
-    color = None
-    max_drones = 1
-    type_zone = "normal"
+def _split_metadata(text: str, line_number: int) -> tuple[str, Optional[str]]:
+    text = text.strip()
+    if "[" not in text and "]" not in text:
+        return text, None
+    if (
+        not text.endswith("]")
+        or text.count("[") != 1
+        or text.count("]") != 1
+    ):
+        raise InputError(
+            "Invalid metadata block. Expected '[key=value ...]' "
+            "at the end of the line",
+            line_number,
+        )
+    start = text.index("[")
+    return text[:start].strip(), text[start + 1:-1]
 
-    for param in metadata.split(" "):
 
-        if not param or "=" not in param:
-            raise InputError(f"Invalid metadata format: '{param}'. Expected 'key=value'", line_number)
+def _positive_int(key: str, value: str, line_number: int) -> int:
+    """Convert `value` to a strictly positive integer."""
+    try:
+        number = int(value)
+    except ValueError:
+        raise InputError(
+            f"Invalid metadata {key} - '{value}' is not an integer",
+            line_number,
+        )
+    if number <= 0:
+        raise InputError(
+            f"Invalid metadata {key} - must be a positive integer",
+            line_number,
+        )
+    return number
 
-        key, _, value = param.partition("=")
-        key = key.strip().lower()
-        value = value.strip()
 
+def _metadata_pairs(metadata: str, line_number: int) -> list[tuple[str, str]]:
+    """Split 'a=1 b=2' into [('a', '1'), ('b', '2')]."""
+    pairs: list[tuple[str, str]] = []
+    for param in metadata.split():
+        key, sep, value = param.partition("=")
+        if not sep or not key or not value:
+            raise InputError(
+                f"Invalid metadata format: '{param}'. Expected 'key=value'",
+                line_number,
+            )
+        pairs.append((key.strip().lower(), value.strip()))
+    return pairs
+
+
+def ft_validator_metadata_zone(metadata: str, line_number: int) -> tuple[Optional[str], int, str]:
+    color: Optional[str] = None
+    max_drones: int = 1
+    type_zone: str = "normal"
+
+    for key, value in _metadata_pairs(metadata, line_number):
         if key == "color":
-            if not value or " " in value:
-                raise InputError("color value cannot be empty or contain spaces", line_number)
-
             color = value.lower()
-
         elif key == "max_drones":
-            try:
-                max_drones = int(value)
-            except ValueError as error:
-                raise InputError(f"Invalid metadata max_drones - {error}", line_number)
-
-            if max_drones <= 0:
-                raise InputError("Invalid metadata max_drones- The number of drones must be greater than 0", line_number)
-
+            max_drones = _positive_int(key, value, line_number)
         elif key == "zone":
             if value not in input_config.zone_types:
-                raise InputError(f"Invalid metadata zone - Invalid zone type: {value}.")
-
+                raise InputError(
+                    f"Invalid metadata zone - Invalid zone type: {value}."
+                    f"Expected one of {', '.join(input_config.zone_types)}",
+                    line_number)
             type_zone = value
-
         else:
-            raise InputError(f"Invalid metadata '{param}'. Expected 'color', 'max_drones', or 'zone'", line_number)
+            raise InputError(
+                f"Invalid metadata '{key}'. Expected 'color', 'max_drones', or 'zone'",
+                line_number)
 
-    return (color, max_drones, type_zone)
+    return color, max_drones, type_zone
 
 
 def ft_validator_zone(line_zone: str, line_number: int, start: bool = False, end: bool = False) -> Zone:
-    color = None
-    max_drones = 1
-    type_zone = "normal"
 
     try:
         prefix, data_zone = line_zone.split(":", 1)
     except ValueError:
-        raise InputError(f"format is invalid - Zone line missing ':'", line_number)
+        raise InputError("format is invalid - Zone line missing ':'", line_number)
 
-    data_zone = data_zone.strip()
+    body, metadata = _split_metadata(data_zone, line_number)
 
-    if not data_zone:
+    if not body:
         raise InputError(f"{prefix.strip()} - missing name and coordinates", line_number)
-
-    metadata = None
-    if data_zone.endswith("]"):
-        metadata_start = data_zone.rfind("[")
-        if metadata_start == -1:
-            raise InputError(f"{prefix.strip()} - Invalid metadata format. Expected '[key=value ...]'", line_number)
-
-        metadata = data_zone[metadata_start + 1 :-1]
-        data_zone = data_zone[:metadata_start].strip()
-
-    params_zone = data_zone.split(" ")
     
-    if len(params_zone) != 3:
-        raise InputError(
-            f"Expected '<name> <x> <y>' after '{prefix.strip()}:', "
-            f"got {len(params_zone)} tokens",
-            line_number
-        )
+    params = body.split()
+    if len(params) != 3:
+        raise InputError(f"{prefix.strip()} - Invalid format. Expected '<name> <x> <y>'", line_number)
     
-    name = ft_valid_name(params_zone[0], line_number)
+    name = ft_valid_name(params[0], line_number)
 
     try:
-        x = int(params_zone[1])
-        y = int(params_zone[2])
+        x = int(params[1])
+        y = int(params[2])
     except ValueError as error:
         raise InputError(f"Invalid coordinates: {error}", line_number)
+
+    color: Optional[str] = None
+    max_drones = 1
+    type_zone = "normal"
 
     if metadata is not None:
         color, max_drones, type_zone = ft_validator_metadata_zone(metadata, line_number)
     
-    return Zone(name.strip(), x, y, start, end, color, max_drones, type_zone)
+    return Zone(name, x, y, start, end, color, max_drones, type_zone)
 
 
 
 def ft_validator_metadata_connection(metadata: str, line_number: int) -> int:
     max_link_capacity = 1
 
-    for param in metadata.split(" "):
-        if not param or "=" not in param:
-            raise InputError(
-                f"Invalid connection metadata format: '{param}'. Expected 'key=value'",
-                line_number
-            )
-
-        key, _, value = param.partition("=")
-        key = key.strip().lower()
-        value = value.strip()
-
-        if key == "max_link_capacity":
-            try:
-                max_link_capacity = int(value)
-            except ValueError as error:
-                raise InputError(f"max_link_capacity - '{value}' is not a valid integer", line_number)
-
-            if max_link_capacity <= 0:
-                raise InputError("max_link_capacity - The number of connections must be greater than 0", line_number)
-
-        else:
+    for key, value in _metadata_pairs(metadata, line_number):
+        if key != "max_link_capacity":
             raise InputError(
                 f"Unknown connection metadata key '{key}'. "
                 "Only 'max_link_capacity' is allowed",
                 line_number,
             )
-        
+
+        max_link_capacity = _positive_int(key, value, line_number)
+
     return max_link_capacity
 
 
@@ -163,60 +167,39 @@ def ft_validator_connection(connection: str, zones: list[Zone], line_number: int
     try:
         _, connection_params = connection.split(":", 1)
     except ValueError:
-        raise InputError(f"Connection line missing ':'", line_number)
+        raise InputError("Connection line missing ':'", line_number)
 
-    connection_params = connection_params.strip()
+    body, metadata = _split_metadata(connection_params, line_number)
 
-    if not connection_params:
-        raise InputError(f"Connection - missing zone names", line_number)
+    if not body:
+        raise InputError("Connection - missing zone names", line_number)
 
-    metadata_str = None
+    names = body.split("-")
 
-    if connection_params.endswith("]"):
-        start = connection_params.rfind("[")
-        if start == -1:
-            raise InputError(f"metadata missing opening '['", line_number)
+    if len(names) != 2:
+        raise InputError("Connection - Invalid format. Expected 'zone1-zone2'", line_number)
 
-        metadata_str = connection_params[start + 1 :-1]
-        connection_params = connection_params[:start].strip()
+    zone1, zone2 = names[0].strip(), names[1].strip()
 
-    if "-" not in connection_params:
-        raise InputError(f"Connection - Invalid format. Expected 'zone1-zone2'", line_number)
+    if not zone1 or not zone2:
+        raise InputError("Connection - Zone names cannot be empty", line_number)
 
-    connection_zones = connection_params.split("-")
-    if len(connection_zones) != 2:
-        raise InputError(f"Connection - Invalid format. Expected 'zone1-zone2'", line_number)
+    known_zone_names = {zone.name for zone in zones}
 
-    zone1 = connection_zones[0].strip()
-    zone2 = connection_zones[1].strip()
-
-    if zone1 is None or zone2 is None:
-        raise InputError(f"Connection - Zone names cannot be empty", line_number)
-
-    zones_names = [zone.name for zone in zones]
-
-    if zone1 not in zones_names:
-        raise InputError(f"Connection - Zone '{zone1}' does not exist", line_number)
-
-    if zone2 not in zones_names:
-        raise InputError(f"Connection - Zone '{zone2}' does not exist", line_number)
+    for name in (zone1, zone2):
+        if name not in known_zone_names:
+            raise InputError(f"Connection - Zone '{name}' does not exist", line_number)
 
     if zone1 == zone2:
-        raise InputError(f"Connection - Zone names cannot be the same", line_number)
+        raise InputError("Connection - Zone names cannot be the same", line_number)
 
     max_link_capacity = 1
 
-    if metadata_str is not None:
-        max_link_capacity = ft_validator_metadata_connection(metadata_str, line_number)
+    if metadata is not None:
+        max_link_capacity = ft_validator_metadata_connection(metadata, line_number)
 
     return Connection(zone1, zone2, max_link_capacity)
 
 
 def ft_connection_exists(connection: Connection, connections: list[Connection]) -> bool:
-    if connection in connections:
-        return False
-    
-    if (connection.zone2, connection.zone1) in [(conn.zone1, conn.zone2) for conn in connections]:
-        return False
-    
-    return True
+    return connection not in connections
