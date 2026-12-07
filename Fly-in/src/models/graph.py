@@ -18,24 +18,23 @@ class Graph:
         self._adjacency: dict[str, list[tuple[Zone, Connection]]] = {}
         self._build()
 
-    def add_zone(self, zone: Zone):
-        self.zones.append(zone)
+    def add_zone(self) -> None:
+        self._build()
 
-    def found_start_zone(self):
+    def found_start_zone(self) -> Zone:
         return next(zone for zone in self.zones if zone.start)
 
-    def found_end_zone(self):
+    def found_end_zone(self) -> Zone:
         return next(zone for zone in self.zones if zone.end)
 
-    def get_zone(self, name: str) -> Zone:
-        return next((zone for zone in self.zones if zone.name == name), None)
+    def get_zone(self, name: str) -> Optional[Zone]:
+        return self._zone_index.get(name)
 
-    def get_connection(self, name_a: str, name_b: str) -> Connection:
+    def get_connection(self, name_a: str, name_b: str) -> Optional[Connection]:
         for conn in self.connections:
-            if (conn.zone1 == name_a and conn.zone2 == name_b) or (
-                conn.zone1 == name_b and conn.zone2 == name_a
-            ):
+            if conn.links(name_a, name_b):
                 return conn
+
         return None
 
     def movement_cost(self, destination: Zone) -> Optional[int]:
@@ -46,7 +45,6 @@ class Graph:
 
     def neighbors(self, zone: Zone) -> list[tuple[Zone, Connection]]:
         """Return the enterable neighbours of `zone` (blocked excluded)."""
-        self._build()
         return [
             (other, conn)
             for other, conn in self._adjacency.get(zone.name, [])
@@ -54,7 +52,6 @@ class Graph:
         ]
 
     def distances_to_end(self) -> dict[str, int]:
-        self._build()
         end = self.found_end_zone()
         dist: dict[str, int] = {end.name: 0}
         queue: deque[str] = deque([end.name])
