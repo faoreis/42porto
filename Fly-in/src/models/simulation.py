@@ -1,12 +1,13 @@
 from .graph import Graph
 from .drone import Drone
+from .zone import Zone
 from .connection import Connection
 from exception import SchedulingError, SimulationError
 from .scheduler import Scheduler
 
 
 class Simulation:
-    def __init__(self, graph: Graph):
+    def __init__(self, graph: Graph) -> None:
         self.graph = graph
         self.drones = self.create_drones()
         self.turn: int = 0
@@ -16,13 +17,19 @@ class Simulation:
     def create_drones(self) -> list[Drone]:
         start_zone = self.graph.found_start_zone()
 
-        return [Drone(index + 1, start_zone) for index in range(self.graph.nb_drones)]
+        return [
+            Drone(index + 1, start_zone) 
+            for index in range(self.graph.nb_drones)
+        ]
     
-    def finished(self):
+    def finished(self) -> bool:
         return all(drone.finished for drone in self.drones)
 
-    def drones_in_zone(self, zone) -> list[Drone]:
-        return [drone for drone in self.drones if drone.zone == zone and not drone.in_transit]
+    def drones_in_zone(self, zone: Zone) -> list[Drone]:
+        return [
+            drone for drone in self.drones 
+            if drone.zone == zone and not drone.in_transit
+        ]
 
     def drones_on_connection(self, conn: Connection) -> list[Drone]:
         return [
@@ -83,7 +90,9 @@ class Simulation:
             if limit is None:
                 continue
             if len(self.drones_in_zone(zone)) > limit:
-                raise SimulationError(f"zone {zone.name} over capacity in turn {self.turn}")
+                raise SimulationError(
+                    f"zone {zone.name} over capacity in turn {self.turn}"
+                )
 
     def run(self) -> list[str]:
         """Corre até todos terminarem; devolve o histórico completo."""
