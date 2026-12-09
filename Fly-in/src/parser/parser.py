@@ -18,12 +18,8 @@ def open_file(file: str) -> list[tuple[int, str]]:
                 cleaned = raw_line.strip()
                 if cleaned:
                     lines.append((idx, cleaned))
-    except FileNotFoundError as error:
-        raise InputError(error)
-    except PermissionError as error:
-        raise InputError(error)
-    except OSError as error:
-        raise InputError(error)
+    except (OSError, UnicodeDecodeError) as error:
+        raise InputError(f"cannot read '{file}': {error}")
 
     return lines
 
