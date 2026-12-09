@@ -83,8 +83,7 @@ class ConnectionRouter:
     def _finish(
         self,
         end: tuple[int, int],
-        parent: dict[tuple[int, int],
-        Optional[tuple[int, int]]]
+        parent: dict[tuple[int, int], Optional[tuple[int, int]]]
     ) -> list[tuple[int, int]]:
         """Rebuild the path ending at `end` and mark its end cells used."""
         path: list[tuple[int, int]] = []

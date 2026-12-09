@@ -7,6 +7,7 @@ from typing import Optional
 import argparse
 from pathlib import Path
 
+
 def choose_map() -> str:
     """List the maps found in data/maps and let the user pick one."""
     maps_dir = Path(__file__).resolve().parent / "data" / "maps"
@@ -28,6 +29,7 @@ def run_text(graph: Graph, simulation: Simulation) -> None:
     while not simulation.finished():
         printer.print_turn(simulation.step())
 
+
 def run_visual(graph: Graph, simulation: Simulation) -> None:
     """Draw the network every turn; Enter advances to the next turn."""
     renderer = TerminalRenderer(graph, 8, 12)
@@ -46,6 +48,7 @@ def wait_for_enter() -> None:
         input()
     except EOFError:
         pass
+
 
 def main(argv: Optional[list[str]] = None) -> int:
     parser = argparse.ArgumentParser(prog="fly-in")
@@ -74,6 +77,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 130
     print(f"Total turns: {simulation.turn}", file=sys.stderr)
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

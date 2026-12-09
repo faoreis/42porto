@@ -37,4 +37,3 @@ class Drone:
             self.transit_connection = action.link
             self.transit_target = action.zone
         return action.token(self.label)
-

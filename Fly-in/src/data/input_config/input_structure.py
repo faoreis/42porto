@@ -157,7 +157,7 @@ ANSI_COLORS_NAMES = {
     "lightgoldenrod2": 221,
     "navajowhite1": 223,
     "yellow": 226,
-    "gray" : 8,
+    "gray": 8,
     "brown": 94,
     "crimson": 161,
     "gold": 220,

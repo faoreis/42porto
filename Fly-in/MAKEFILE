@@ -6,8 +6,14 @@ PIP         := $(BIN)/pip3
 
 SRC_DIR		:= src
 MAIN		:= main.py
+MAP		    ?=
+ARGS		?=
 
-.PHONY: install run debug clean lint lint-strict help
+MYPY_FLAGS	:= --warn-return-any --warn-unused-ignores \
+			   --ignore-missing-imports --disallow-untyped-defs \
+			   --check-untyped-defs
+
+.PHONY: all venv install run debug clean lint lint-strict help
 
 all: install run
 
@@ -28,43 +34,35 @@ install: venv
 
 # Execute the main script
 run:
-	cd $(SRC_DIR) && ../$(PYTHON_VENV) $(MAIN)
+	cd $(SRC_DIR) && ../$(PYTHON_VENV) $(MAIN) $(MAP) $(ARGS)
 
 # Run the main script in debug mode (pdb)
 debug:
-	cd $(SRC_DIR) && ../$(PYTHON_VENV) -m pdb $(MAIN)
+	cd $(SRC_DIR) && ../$(PYTHON_VENV) -m pdb $(MAIN) $(MAP) $(ARGS)
 
 # Remove temporary files and caches
 clean:
-	find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true
-	find . -type d -name ".mypy_cache" -exec rm -rf {} + 2>/dev/null || true
-	find . -type d -name "*.egg-info" -exec rm -rf {} + 2>/dev/null || true
-	find . -type f -name "*.pyc" -delete 2>/dev/null || true
-	find . -type f -name "*.pyo" -delete 2>/dev/null || true
-	find . -type f -name ".coverage" -delete 2>/dev/null || true
-	rm -rf .pytest_cache htmlcov dist build 2>/dev/null || true
+	find . -type d -name "__pycache__" -not -path "./$(VENV)/*" \
+		-exec rm -rf {} + 2>/dev/null || true
+	find . -type d -name ".mypy_cache" -not -path "./$(VENV)/*" \
+		-exec rm -rf {} + 2>/dev/null || true
+	rm -rf .pytest_cache
 
 # Mandatory lint: flake8 + mypy with required flags
 lint:
 	$(BIN)/flake8 .
-	$(BIN)/mypy . \
-		--warn-return-any \
-		--warn-unused-ignores \
-		--ignore-missing-imports \
-		--disallow-untyped-defs \
-		--check-untyped-defs
+	$(BIN)/mypy . $(MYPY_FLAGS)
 
 # Optional stricter lint
 lint-strict:
-	$(BIN)/flake8 $(SRC_DIR)
-	$(BIN)/mypy $(SRC_DIR) --strict
+	$(BIN)/flake8 .
+	$(BIN)/mypy . --strict
 
 help:
-	@echo "Available targets:"
-	@echo "  install     - Install dependencies from requirements.txt"
-	@echo "  run         - Run the main simulation"
-	@echo "  debug       - Run the main simulation under pdb"
-	@echo "  clean       - Remove caches and temporary files"
-	@echo "  lint        - Run flake8 + mypy (required flags)"
-	@echo "  lint-strict - Run flake8 + mypy --strict"
-	@echo "  help        - Show this help"
+	@echo "install      create venv and install dependencies"
+	@echo "run          run the program (MAP=path, ARGS=--visual)"
+	@echo "debug        run under pdb"
+	@echo "clean        remove caches"
+	@echo "lint         flake8 + mypy (required flags)"
+	@echo "lint-strict  flake8 + mypy --strict"
+	@echo "test         run the unit tests"

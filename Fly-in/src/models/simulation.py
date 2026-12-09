@@ -18,16 +18,16 @@ class Simulation:
         start_zone = self.graph.found_start_zone()
 
         return [
-            Drone(index + 1, start_zone) 
+            Drone(index + 1, start_zone)
             for index in range(self.graph.nb_drones)
         ]
-    
+
     def finished(self) -> bool:
         return all(drone.finished for drone in self.drones)
 
     def drones_in_zone(self, zone: Zone) -> list[Drone]:
         return [
-            drone for drone in self.drones 
+            drone for drone in self.drones
             if drone.zone == zone and not drone.in_transit
         ]
 
@@ -74,7 +74,7 @@ class Simulation:
                 link_use[name] = link_use.get(name, 0) + 1
 
                 if link_use[name] > action.link.max_link_capacity:
-                   raise SimulationError(
+                    raise SimulationError(
                         f"link {name} over capacity in turn {self.turn}"
                     )
 
