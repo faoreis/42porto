@@ -36,8 +36,6 @@ class TerminalRenderer:
         self.grid: list[list[str]] = []
         self._base: list[list[str]] = []
 
-    # ---- geometry -------------------------------------------------------
-
     def set_width(self) -> None:
         """Compute the width of the drawing area."""
         xs = [zone.x for zone in self.graph.zones]
@@ -92,8 +90,6 @@ class TerminalRenderer:
             return math.dist((zone1.x, zone1.y), (zone2.x, zone2.y))
 
         return sorted(connections, key=get_dist, reverse=True)
-
-    # ---- static map (built once and cached) -----------------------------
 
     @staticmethod
     def zone_background(zone: Zone) -> str:
@@ -166,8 +162,6 @@ class TerminalRenderer:
                     grid[start_y + y][start_x + x] = f"{colour} {reset}"
             for i, char in enumerate(zone.name):
                 grid[start_y + self.scale_zone_y][start_x + i] = char
-
-    # ---- per-frame drawing ----------------------------------------------
 
     def clear_terminal(self) -> None:
         """Clear the terminal and move the cursor to the top-left."""

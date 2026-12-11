@@ -6,8 +6,8 @@ PIP         := $(BIN)/pip3
 
 SRC_DIR		:= src
 MAIN		:= main.py
-MAP		    ?=
-ARGS		?=
+MAP		?=
+ARGS		?= --visual
 
 MYPY_FLAGS	:= --warn-return-any --warn-unused-ignores \
 			   --ignore-missing-imports --disallow-untyped-defs \
@@ -17,7 +17,6 @@ MYPY_FLAGS	:= --warn-return-any --warn-unused-ignores \
 
 all: install run
 
-# Create a virtual environment if it doesn't exist
 venv:
 	@if [ ! -d "$(VENV)" ]; then \
 		echo "Creating venv..."; \
@@ -27,20 +26,16 @@ venv:
 	fi
 	@echo "To activate, Run the command: source $(BIN)/activate"
 
-# Install project dependencies
 install: venv
 	$(PIP) install --upgrade pip
 	$(PIP) install -r requirements.txt
 
-# Execute the main script
 run:
 	cd $(SRC_DIR) && ../$(PYTHON_VENV) $(MAIN) $(MAP) $(ARGS)
 
-# Run the main script in debug mode (pdb)
 debug:
 	cd $(SRC_DIR) && ../$(PYTHON_VENV) -m pdb $(MAIN) $(MAP) $(ARGS)
 
-# Remove temporary files and caches
 clean:
 	find . -type d -name "__pycache__" -not -path "./$(VENV)/*" \
 		-exec rm -rf {} + 2>/dev/null || true
@@ -48,12 +43,10 @@ clean:
 		-exec rm -rf {} + 2>/dev/null || true
 	rm -rf .pytest_cache
 
-# Mandatory lint: flake8 + mypy with required flags
 lint:
 	$(BIN)/flake8 .
 	$(BIN)/mypy . $(MYPY_FLAGS)
 
-# Optional stricter lint
 lint-strict:
 	$(BIN)/flake8 .
 	$(BIN)/mypy . --strict
