@@ -16,3 +16,4 @@ int ft_validate_args(char **argv)
             is_valid = ft_is_valid_number(argv[i]);
     }
 }
+
