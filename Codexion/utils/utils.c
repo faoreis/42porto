@@ -1,17 +1,17 @@
 #include "codexion.h"
 
-bool ft_is_valid_number(const char *str)
+int ft_is_valid_number(const char *str)
 {
     if (str == NULL || *str == '\0')
-        return false;
+        return 0;
 
     while (*str)
     {
         if (*str < '0' || *str > '9')
-            return false;
+            return 0;
         str++;
     }
-    return true;
+    return 1;
 }
 
 int	ft_strcmp(const char *s1, const char *s2)

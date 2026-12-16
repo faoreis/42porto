@@ -8,7 +8,7 @@ int main(int argc, char **argv)
         return (1);
     }
 
-    if (!ft_validate_args(argv))
+    if (ft_validate_args(argv) == 0)
         return (1);
 
     return (0);
