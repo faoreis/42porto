@@ -4,7 +4,7 @@ int main(int argc, char **argv)
 {
     if (argc != 9)
     {
-        printf(stderr, "Error: wrong number of arguments\n");
+        printf("Error: wrong number of arguments\n");
         return (1);
     }
 
