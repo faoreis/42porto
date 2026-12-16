@@ -2,13 +2,12 @@
 
 int main(int argc, char **argv)
 {
-    if (argc != 9)
-    {
-        printf("Error: wrong number of arguments\n");
-        return (1);
-    }
+    t_params params;
 
-    if (ft_validate_args(argv) == 0)
+    if (argc != 9)
+        return (1);
+
+    if (ft_validate_args(argv) == 0 || ft)
         return (1);
 
     return (0);
