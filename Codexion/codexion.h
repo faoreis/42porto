@@ -4,6 +4,7 @@
 # include <stdio.h>
 # include <stdlib.h>
 # include <unistd.h>
+#include <limits.h>
 
 typedef enum e_sched
 {
@@ -27,7 +28,7 @@ typedef struct s_params
 
 int ft_is_valid_number(const char *str);
 int	ft_strcmp(const char *s1, const char *s2);
-int	ft_to_long(char *str, long min, long *out)
+int	ft_to_long(char *str, long min, long *out);
 
 int ft_validate_args(char **argv);
 int ft_is_valid_scheduler(char *str);
