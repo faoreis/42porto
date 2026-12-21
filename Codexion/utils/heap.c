@@ -1,15 +1,4 @@
-typedef struct s_request
-{
-	long	key;
-	int		coder_id;
-}	t_request;
-
-typedef struct s_heap
-{
-	t_request	*data;
-	int			size;
-	int			capacity;
-}	t_heap;
+#include "codexion.h"
 
 int			heap_init(t_heap *h, int capacity);
 void		heap_free(t_heap *h);

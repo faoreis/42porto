@@ -26,6 +26,20 @@ typedef struct s_params
 }	t_params;
 
 
+typedef struct s_request
+{
+	long	key;
+	int		coder_id;
+}	t_request;
+
+typedef struct s_heap
+{
+	t_request	*data;
+	int			size;
+	int			capacity;
+}	t_heap;
+
+
 int ft_is_valid_number(const char *str);
 int	ft_strcmp(const char *s1, const char *s2);
 int	ft_to_long(char *str, long min, long *out);
