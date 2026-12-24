@@ -7,7 +7,9 @@ HEADER	= codexion.h
 
 SRC = main.c \
 		utils/parser.c \
-		utils/utils.c
+		utils/utils.c \
+		utils/heap.c \
+		utils/heap_utils.c
 
 OBJS = $(SRC:.c=.o)
 

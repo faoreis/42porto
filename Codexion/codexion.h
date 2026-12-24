@@ -48,4 +48,13 @@ int ft_validate_args(char **argv);
 int ft_is_valid_scheduler(char *str);
 int	ft_init_params(char **argv, t_params *p);
 
+int			heap_init(t_heap *h, int capacity);
+void		heap_free(t_heap *h);
+int			heap_push(t_heap *h, t_request req);
+t_request	heap_pop(t_heap *h);
+t_request	*heap_top(t_heap *h);
+
+void		heap_sift_up(t_heap *h, int i);
+void		heap_sift_down(t_heap *h, int i);
+
 #endif
