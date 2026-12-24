@@ -5,6 +5,7 @@
 # include <stdlib.h>
 # include <unistd.h>
 # include <limits.h>
+# include <pthread.h>
 
 typedef enum e_sched
 {
@@ -39,6 +40,43 @@ typedef struct s_heap
 	int			capacity;
 }	t_heap;
 
+typedef struct s_dongle
+{
+	pthread_mutex_t	mutex;
+	pthread_cond_t	cond;
+	int				in_use;
+	long			available_at;
+	t_heap			queue;
+}	t_dongle;
+
+typedef struct s_coder
+{
+	int				id;
+	pthread_t		thread;
+	pthread_mutex_t	state_mutex;
+	long			last_compile_start;
+	long			compiles_done;
+	t_dongle		*first;
+	t_dongle		*second;
+	struct s_sim	*sim;
+}	t_coder;
+
+typedef struct s_sim
+{
+	t_params		params;
+	long			start_time;
+	int				stop;
+	long			next_ticket;
+	pthread_mutex_t	stop_mutex;
+	pthread_mutex_t	log_mutex;
+	pthread_mutex_t	ticket_mutex;
+	int				mutexes_ready;
+	long			dongles_ready;
+	long			coders_ready;
+	t_dongle		*dongles;
+	t_coder			*coders;
+}	t_sim;
+
 
 int ft_is_valid_number(const char *str);
 int	ft_strcmp(const char *s1, const char *s2);
@@ -56,5 +94,10 @@ t_request	*heap_top(t_heap *h);
 
 void		heap_sift_up(t_heap *h, int i);
 void		heap_sift_down(t_heap *h, int i);
+
+int			ft_init_sim(t_sim *sim);
+int			ft_init_dongles(t_sim *sim);
+int			ft_init_coders(t_sim *sim);
+void		ft_destroy_sim(t_sim *sim);
 
 #endif

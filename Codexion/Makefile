@@ -1,7 +1,7 @@
 NAME = codexion
 
 CC = cc
-CFLAGS = -Wall -Wextra -Werror -I.
+CFLAGS = -Wall -Wextra -Werror -pthread -I.
 
 HEADER	= codexion.h
 
@@ -9,7 +9,10 @@ SRC = main.c \
 		utils/parser.c \
 		utils/utils.c \
 		utils/heap.c \
-		utils/heap_utils.c
+		utils/heap_utils.c \
+		utils/init.c \
+		utils/init_utils.c \
+		utils/cleanup.c
 
 OBJS = $(SRC:.c=.o)
 
