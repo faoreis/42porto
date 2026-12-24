@@ -1,7 +1,5 @@
 #include "codexion.h"
 
-#include "codexion.h"
-
 static int	ft_error(char *message)
 {
 	fprintf(stderr, "Error: %s\n", message);
@@ -11,6 +9,7 @@ static int	ft_error(char *message)
 int	main(int argc, char **argv)
 {
 	t_sim	sim;
+	int		started;
 
 	if (argc != 9)
 		return (ft_error("wrong number of arguments"));
@@ -18,19 +17,10 @@ int	main(int argc, char **argv)
 		return (ft_error("invalid arguments"));
 	if (!ft_init_sim(&sim))
 		return (ft_error("initialization failed"));
+	started = ft_start_threads(&sim);
+	ft_join_threads(&sim);
 	ft_destroy_sim(&sim);
+	if (!started)
+		return (ft_error("thread creation failed"));
 	return (0);
 }
-
-// int main(int argc, char **argv)
-// {
-//     t_params params;
-
-//     if (argc != 9)
-//         return (1);
-
-//     if (ft_validate_args(argv) == 0 || ft_init_params(argv, &params) == 0)
-//         return (1);
-
-//     return (0);
-// }

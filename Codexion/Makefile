@@ -12,7 +12,11 @@ SRC = main.c \
 		utils/heap_utils.c \
 		utils/init.c \
 		utils/init_utils.c \
-		utils/cleanup.c
+		utils/cleanup.c \
+		utils/time.c \
+		utils/log.c \
+		utils/coder.c \
+		utils/threads.c
 
 OBJS = $(SRC:.c=.o)
 

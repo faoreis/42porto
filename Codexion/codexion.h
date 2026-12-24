@@ -6,6 +6,7 @@
 # include <unistd.h>
 # include <limits.h>
 # include <pthread.h>
+# include <sys/time.h>
 
 typedef enum e_sched
 {
@@ -73,6 +74,7 @@ typedef struct s_sim
 	int				mutexes_ready;
 	long			dongles_ready;
 	long			coders_ready;
+	long			threads_ready;
 	t_dongle		*dongles;
 	t_coder			*coders;
 }	t_sim;
@@ -99,5 +101,16 @@ int			ft_init_sim(t_sim *sim);
 int			ft_init_dongles(t_sim *sim);
 int			ft_init_coders(t_sim *sim);
 void		ft_destroy_sim(t_sim *sim);
+
+long		ft_now_ms(void);
+int			ft_is_stopped(t_sim *sim);
+void		ft_sleep(t_sim *sim, long ms);
+
+void		ft_log(t_coder *coder, char *message);
+
+void		*ft_coder_routine(void *arg);
+int			ft_start_threads(t_sim *sim);
+void		ft_join_threads(t_sim *sim);
+void		ft_set_stop(t_sim *sim);
 
 #endif
