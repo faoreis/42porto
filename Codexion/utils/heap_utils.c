@@ -16,7 +16,7 @@ static void	req_swap(t_request *a, t_request *b)
 	*b = tmp;
 }
 
-void heap_sift_up(t_heap *h, int i)
+void	heap_sift_up(t_heap *h, int i)
 {
 	int	parent;
 
@@ -30,7 +30,7 @@ void heap_sift_up(t_heap *h, int i)
 	}
 }
 
-void heap_sift_down(t_heap *h, int i)
+void	heap_sift_down(t_heap *h, int i)
 {
 	int	smallest;
 	int	left;

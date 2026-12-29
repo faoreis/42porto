@@ -14,19 +14,17 @@ typedef enum e_sched
 	EDF
 }	t_sched;
 
-
 typedef struct s_params
 {
-    long	number_of_coders;
-    long    time_to_burnout;
-    long    time_to_compile;
-    long    time_to_debug;
-    long    time_to_refactor;
-    long	number_of_compiles_required;
-    long	dongle_cooldown;
-    t_sched	scheduler;
+	long	time_to_burnout;
+	long	number_of_coders;
+	long	time_to_compile;
+	long	time_to_debug;
+	long	time_to_refactor;
+	long	number_of_compiles_required;
+	long	dongle_cooldown;
+	t_sched	scheduler;
 }	t_params;
-
 
 typedef struct s_request
 {
@@ -81,14 +79,13 @@ typedef struct s_sim
 	t_coder			*coders;
 }	t_sim;
 
+int			ft_is_valid_number(const char *str);
+int			ft_strcmp(const char *s1, const char *s2);
+int			ft_to_long(char *str, long min, long *out);
 
-int ft_is_valid_number(const char *str);
-int	ft_strcmp(const char *s1, const char *s2);
-int	ft_to_long(char *str, long min, long *out);
-
-int ft_validate_args(char **argv);
-int ft_is_valid_scheduler(char *str);
-int	ft_init_params(char **argv, t_params *p);
+int			ft_validate_args(char **argv);
+int			ft_is_valid_scheduler(char *str);
+int			ft_init_params(char **argv, t_params *p);
 
 int			heap_init(t_heap *h, int capacity);
 void		heap_free(t_heap *h);

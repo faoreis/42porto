@@ -14,7 +14,7 @@ int	heap_init(t_heap *h, int capacity)
 	return (1);
 }
 
-void heap_free(t_heap *h)
+void	heap_free(t_heap *h)
 {
 	free(h->data);
 	h->data = NULL;
@@ -29,7 +29,7 @@ t_request	*heap_top(t_heap *h)
 	return (&h->data[0]);
 }
 
-int heap_push(t_heap *h, t_request req)
+int	heap_push(t_heap *h, t_request req)
 {
 	if (h->size >= h->capacity)
 		return (0);
@@ -38,7 +38,8 @@ int heap_push(t_heap *h, t_request req)
 	heap_sift_up(h, h->size - 1);
 	return (1);
 }
-t_request heap_pop(t_heap *h)
+
+t_request	heap_pop(t_heap *h)
 {
 	t_request	top;
 
