@@ -75,6 +75,8 @@ typedef struct s_sim
 	long			dongles_ready;
 	long			coders_ready;
 	long			threads_ready;
+	int				monitor_ready;
+	pthread_t		monitor;
 	t_dongle		*dongles;
 	t_coder			*coders;
 }	t_sim;
@@ -112,5 +114,14 @@ void		*ft_coder_routine(void *arg);
 int			ft_start_threads(t_sim *sim);
 void		ft_join_threads(t_sim *sim);
 void		ft_set_stop(t_sim *sim);
+
+void		ft_lock_pair(t_coder *coder);
+void		ft_unlock_pair(t_coder *coder);
+void		ft_push_requests(t_coder *coder);
+void		ft_wait_dongle(t_dongle *dongle);
+int			ft_take_dongles(t_coder *coder);
+void		ft_release_dongles(t_coder *coder);
+
+void		*ft_monitor_routine(void *arg);
 
 #endif

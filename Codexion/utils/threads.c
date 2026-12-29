@@ -35,11 +35,20 @@ int	ft_start_threads(t_sim *sim)
 		}
 		sim->threads_ready++;
 	}
+	if (pthread_create(&sim->monitor, NULL, ft_monitor_routine, sim) != 0)
+	{
+		ft_set_stop(sim);
+		return (0);
+	}
+	sim->monitor_ready = 1;
 	return (1);
 }
 
 void	ft_join_threads(t_sim *sim)
 {
+	if (sim->monitor_ready)
+		pthread_join(sim->monitor, NULL);
+	sim->monitor_ready = 0;
 	while (sim->threads_ready > 0)
 	{
 		sim->threads_ready--;

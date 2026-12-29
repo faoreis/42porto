@@ -15,23 +15,34 @@ static void	compile(t_coder *coder)
 	pthread_mutex_unlock(&coder->state_mutex);
 }
 
+static void	single_coder(t_coder *coder)
+{
+	ft_log(coder, "has taken a dongle");
+	ft_sleep(coder->sim, coder->sim->params.time_to_burnout);
+}
+
 void	*ft_coder_routine(void *arg)
 {
 	t_coder	*coder;
 	t_sim	*sim;
-	long	i;
 
 	coder = arg;
 	sim = coder->sim;
-	i = 0;
-	while (i < sim->params.number_of_compiles_required && !ft_is_stopped(sim))
+	if (coder->second == NULL)
+	{
+		single_coder(coder);
+		return (NULL);
+	}
+	if (coder->id % 2 == 0)
+		ft_sleep(sim, (sim->params.time_to_compile + 1) / 2);
+	while (ft_take_dongles(coder))
 	{
 		compile(coder);
 		ft_log(coder, "is debugging");
+		ft_release_dongles(coder);
 		ft_sleep(sim, sim->params.time_to_debug);
 		ft_log(coder, "is refactoring");
 		ft_sleep(sim, sim->params.time_to_refactor);
-		i++;
 	}
 	return (NULL);
 }

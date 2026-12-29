@@ -16,7 +16,10 @@ SRC = main.c \
 		utils/time.c \
 		utils/log.c \
 		utils/coder.c \
-		utils/threads.c
+		utils/threads.c \
+		utils/dongle.c \
+		utils/dongle_utils.c \
+		utils/monitor.c
 
 OBJS = $(SRC:.c=.o)
 

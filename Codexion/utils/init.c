@@ -28,6 +28,7 @@ int	ft_init_sim(t_sim *sim)
 	sim->dongles_ready = 0;
 	sim->coders_ready = 0;
 	sim->threads_ready = 0;
+	sim->monitor_ready = 0;
 	sim->dongles = NULL;
 	sim->coders = NULL;
 	if (!init_sim_mutexes(sim)
