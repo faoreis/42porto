@@ -119,10 +119,6 @@ Mutexes are never held while a coder compiles, debugs or refactors.
 - [Operating Systems: Three Easy Pieces](https://pages.cs.wisc.edu/~remzi/OSTEP/),
   concurrency chapters
 - [Dining philosophers problem](https://en.wikipedia.org/wiki/Dining_philosophers_problem)
+- An AI assistant (Claude) was used to plan the project, explain threads,
+mutexes and condition variables, review it, draft this README.
 
-### Use of AI
-
-An AI assistant (Claude) was used to plan the project, explain threads,
-mutexes and condition variables, write a large part of the code, review it,
-write tests, and draft this README. I integrated the code and studied it in
-order to explain and modify it.
